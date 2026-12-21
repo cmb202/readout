@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Readouts">
+<meta name="theme-color" content="#24344d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Readouts</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#16202e;--mute:#5a6678;--line:#d9e0ea;--acc:#3d6aa8;--mist:#edf1f7;--band:#24344d;--hl:#d8e5f7;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1522;--ink:#e6ecf5;--mute:#97a5bb;--line:#24324a;--acc:#8fb2e3;--mist:#162135;--band:#0a101b;--hl:#2b4670}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.12;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:#eef3fa;font-family:var(--sans);padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:8px;max-width:820px;margin:0 auto}
+.top h1{font-size:27px;flex:1;letter-spacing:-.01em;cursor:pointer}
+#week{background:#33455f;border:0;border-radius:8px;padding:9px 10px;font-size:16px;color:#fff;max-width:46vw;min-height:44px}
+.ib{background:none;border:1px solid #4a5d7a;border-radius:8px;min-width:44px;min-height:44px;color:#fff;cursor:pointer;display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+nav{display:flex;gap:4px;max-width:820px;margin:8px auto 0;padding-bottom:8px}
+nav button{flex:none;display:flex;align-items:center;gap:6px;background:none;border:0;border-radius:6px;padding:10px 12px;min-height:44px;color:#c3cede;cursor:pointer;font-weight:500;font-size:15px}
+nav button[aria-current=true]{background:#eef3fa;color:#24344d}
+nav .dot{background:#9cc0f0}
+
+main{max-width:820px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) calc(48px + env(safe-area-inset-bottom))}
+#status{color:var(--mute);font:14px var(--sans);margin:0 0 10px}#status:empty{display:none}
+#status.err{color:#c0453f}
+.hero{border-bottom:3px double var(--line);padding:6px 0 16px;margin-bottom:4px}
+.hero small{font:500 14px var(--sans);color:var(--mute)}
+.hero h2{font-size:clamp(30px,7.5vw,46px);margin-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font:14px var(--sans);color:var(--mute)}
+.pill{font:500 14px var(--sans);background:var(--mist);color:var(--ink);border:0;border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+.card{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:18px 0;cursor:pointer}
+.card h2{font-size:24px;display:flex;align-items:center;gap:10px}
+.card .arrow{margin-inline-start:auto;color:var(--acc);font:500 15px var(--sans)}
+.card.read h2,.card.read p{color:var(--mute)}
+.card p{margin:8px 0 0}
+.jump{display:flex;gap:6px;margin:14px 0 6px;padding-bottom:4px;font-family:var(--sans)}
+.jump a{flex:none;font-size:14px;padding:9px 12px;background:var(--mist);border-radius:6px;color:var(--ink);text-decoration:none}
+.jump a.src{background:var(--acc);color:var(--bg)}
+.body h3{font-size:22px;margin:32px 0 10px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:140px}
+.body h3.src{font:600 15px var(--sans);color:var(--mute);border-top:3px double var(--line)}
+.body p{margin:0 0 12px}.body ul,.body ol{padding-left:20px;margin:0 0 12px}.body li{margin:0 0 10px}
+.body .srcs li{font:15px/1.45 var(--sans);margin-bottom:12px}
+.body a{color:var(--acc);overflow-wrap:anywhere;text-underline-offset:2px}.body strong{font-weight:700}
+.body blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--line)}
+.pw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pw a{font:500 13px var(--sans);background:var(--mist);border-radius:5px;padding:5px 9px;text-decoration:none}
+.foot{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font:14px var(--sans);color:var(--mute)}
+.foot a,.foot button{color:var(--acc);background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.empty{color:var(--mute);padding:40px 0;text-align:center;font-family:var(--sans)}
+.sbox input{width:100%;font:16px var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:48px;margin-bottom:8px}
+.hit{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;cursor:pointer}
+.hit small{display:block;font:500 13px var(--sans);color:var(--acc);margin-bottom:4px}
+.hit span{font-size:16px}
+mark{background:var(--hl);color:inherit;border-radius:2px}
+.wk{font:600 14px var(--sans);color:var(--mute);margin:22px 0 2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="home">Readouts</h1>
+    <select id="week" aria-label="Week"><option>Loading…</option></select>
+    <button id="find" class="ib" aria-label="Search all weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  </div>
+  <nav id="tabs" class="scroll" aria-label="Countries"></nav>
+</header>
+<main>
+  <p id="status"></p>
+  <div id="view"><p class="empty">Loading…</p></div>
+</main>
+<script>
+{
+const PAPERS=[
+  [/new york times|nyt/i,'NYT',q=>'https://www.nytimes.com/search?query='+q],
+  [/washington post|wapo/i,'Post',q=>'https://www.washingtonpost.com/search/?query='+q],
+  [/wall street journal|wsj/i,'WSJ',q=>'https://www.wsj.com/search?query='+q],
+  [/financial times|\bft\b/i,'FT',q=>'https://www.ft.com/search?q='+q]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const store={get(k){try{return JSON.parse(localStorage.getItem('ro:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('ro:'+k,JSON.stringify(v))}catch{}}};
+const isSrc=n=>/^sources$|paywall/i.test(n);
+const plain=s=>s.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim();
+
+let weeks=[],week=null,countries=[],texts={},readMap=store.get('read')||{},lastQ='',pendingSec=null;
+
+/* ---- Minimal Markdown: headings, lists, quotes, paragraphs, links, bold, italic ---- */
+function inline(s){
+  s=esc(s);
+  s=s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<em>$2</em>');
+  return s;
+}
+function md(src){
+  const out=[];let list=null,para=[],quote=[];
+  const flushP=()=>{if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[]}};
+  const flushL=()=>{if(list){out.push(`<${list.t}>`+list.items.map(i=>'<li>'+inline(i)+'</li>').join('')+`</${list.t}>`);list=null}};
+  const flushQ=()=>{if(quote.length){out.push('<blockquote>'+inline(quote.join(' '))+'</blockquote>');quote=[]}};
+  const flush=()=>{flushP();flushL();flushQ()};
+  for(const raw of src.split('\n')){
+    const line=raw.replace(/\s+$/,'');
+    let m;
+    if(!line.trim()){flushP();flushQ();continue}
+    if(m=line.match(/^(#{1,6})\s+(.*)/)){flush();const n=Math.min(m[1].length+1,6);out.push(`<h${n}>${inline(m[2])}</h${n}>`);continue}
+    if(m=line.match(/^\s*([-*+]|\d+[.)])\s+(.*)/)){flushP();flushQ();const t=/\d/.test(m[1])?'ol':'ul';if(!list||list.t!==t){flushL();list={t,items:[]}}list.items.push(m[2]);continue}
+    if(m=line.match(/^\s*>\s?(.*)/)){flushP();flushL();quote.push(m[1]);continue}
+    if(list&&/^\s{2,}\S/.test(raw)){list.items[list.items.length-1]+=' '+line.trim();continue}
+    flushL();flushQ();para.push(line.trim());
+  }
+  flush();return out.join('');
+}
+
+/* ---- Weekly file → countries → sections ---- */
+function parse(text){
+  const out=[];let cur=null;
+  for(const line of (text||'').split('\n')){
+    const m3=line.match(/^###\s+(.+)/),m2=!m3&&line.match(/^##\s+(.+)/);
+    if(m2){cur={name:m2[1].trim(),pre:[],secs:[]};out.push(cur);continue}
+    if(!cur)continue;
+    if(m3){cur.secs.push({name:m3[1].trim(),body:[]});continue}
+    (cur.secs.at(-1)?.body??cur.pre).push(line);
+  }
+  for(const c of out){
+    c.id=slug(c.name);c.pre=c.pre.join('\n').trim();
+    c.secs.forEach(s=>{s.body=s.body.join('\n').trim();s.id=c.id+'-'+slug(s.name)});
+    c.lead=plain(c.secs.find(s=>/^lead$/i.test(s.name))?.body||c.pre.replace(/^.*Claude Doc.*$/gim,'')||'');
+  }
+  return out;
+}
+
+/* ---- Read marks ---- */
+const isRead=(w,c)=>!!readMap[w]?.[c];
+function setRead(w,c,v){(readMap[w]??={});if(v)readMap[w][c]=1;else delete readMap[w][c];store.set('read',readMap)}
+
+/* ---- Data ---- */
+function status(t,err){const s=$('status');s.textContent=t||'';s.className=err?'err':''}
+async function getText(file){
+  if(texts[file])return texts[file];
+  const r=await fetch('weeks/'+file);if(!r.ok)throw new Error(r.status);
+  return texts[file]=await r.text();
+}
+async function openWeek(w,keepHash){
+  week=w;store.set('week',w.file);$('week').value=w.file;
+  if(!keepHash&&location.hash&&location.hash!=='#search')history.replaceState(null,'','./');
+  try{countries=parse(await getText(w.file));status('')}catch{countries=[];status('Couldn’t load this week. You may be offline and haven’t opened it before.',1)}
+  render();
+}
+
+/* ---- Views ---- */
+function renderTabs(){
+  const cur=location.hash.slice(1);
+  $('tabs').innerHTML=[['','This week'],...countries.map(c=>[c.id,c.name])]
+    .map(([id,n])=>`<button data-id="${esc(id)}" aria-current="${id===cur}">${id&&!isRead(week?.file,id)?'<i class="dot"></i>':''}${esc(n)}</button>`).join('');
+  $('tabs').querySelector('[aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'});
+}
+function render(){
+  const id=location.hash.slice(1);
+  if(id==='search'){renderTabs();return renderSearch()}
+  const c=countries.find(x=>x.id===id);
+  if(c&&week)setRead(week.file,c.id,true);
+  renderTabs();
+  const v=$('view');
+  if(!week){return}
+  if(!c){
+    if(!countries.length){v.innerHTML='<p class="empty">No country sections in this week.</p>';return}
+    const unread=countries.filter(x=>!isRead(week.file,x.id)).length;
+    v.innerHTML=`<div class="hero"><small>Weekly readout</small><h2>${esc(week.title)}</h2>
+      <div class="meta"><span>${unread?`${unread} of ${countries.length} unread`:'All read'}</span>
+      <button class="pill" data-act="${unread?'allread':'allunread'}">${unread?'Mark all read':'Mark all unread'}</button></div></div>`+
+      countries.map(c=>{const r=isRead(week.file,c.id);return `<button class="card${r?' read':''}" data-id="${esc(c.id)}"><h2>${r?'':'<i class="dot"></i>'}${esc(c.name)}<span class="arrow">Read →</span></h2><p>${esc(c.lead||'Open for details.')}</p></button>`}).join('')+foot();
+    window.scrollTo(0,0);return;
+  }
+  const secs=c.secs.filter(s=>s.body);
+  v.innerHTML=`<div class="hero"><small>${esc(week.title)}</small><h2>${esc(c.name)}</h2>
+    <div class="meta"><button class="pill" data-act="unread">Mark unread</button></div></div>
+    <div class="jump scroll">${secs.map(s=>`<a href="#${esc(c.id)}" data-sec="${esc(s.id)}"${isSrc(s.name)?' class="src"':''}>${esc(s.name)}</a>`).join('')}</div>
+    <div class="body">${c.pre?md(c.pre):''}${secs.map(s=>`<h3 id="${esc(s.id)}"${isSrc(s.name)?' class="src"':''}>${esc(s.name)}</h3><div${isSrc(s.name)?' class="srcs"':''} data-name="${esc(s.name)}">${md(s.body)}</div>`).join('')}</div>${foot()}`;
+  v.querySelectorAll('[data-name]').forEach(d=>{if(/paywall/i.test(d.dataset.name))d.querySelectorAll('li').forEach(paywallLinks)});
+  if(pendingSec){const t=document.getElementById(pendingSec);pendingSec=null;if(t){setTimeout(()=>t.scrollIntoView(),30);return}}
+  window.scrollTo(0,0);
+}
+function paywallLinks(li){
+  const t=li.textContent;if(/none found|not checked/i.test(t))return;
+  const q=t.match(/[“"]([^”"]{6,})[”"]/)?.[1]||li.querySelector('a')?.textContent;if(!q)return;
+  const head=t.split(/[:(]/)[0];
+  const links=PAPERS.filter(([re])=>re.test(head)).map(([,label,url])=>`<a href="${esc(url(encodeURIComponent(q)))}" target="_blank" rel="noopener">Find on ${label} ↗</a>`);
+  if(links.length)li.insertAdjacentHTML('beforeend',`<span class="pw">${links.join('')}</span>`);
+}
+function foot(){
+  return `<div class="foot"><button data-act="copy">Copy link to this page</button><span>${esc(weeks.length)} weeks</span></div>`;
+}
+
+/* ---- Search ---- */
+function renderSearch(){
+  $('view').innerHTML=`<div class="hero"><small>All weeks</small><h2>Search</h2></div>
+    <form class="sbox" id="sform"><input id="q" type="search" placeholder="Name, place or group" autocomplete="off" value="${esc(lastQ)}" aria-label="Search all readouts"></form><div id="hits"></div>`;
+  $('sform').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
+  let t;$('q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{lastQ=e.target.value;runSearch()},180)});
+  Promise.allSettled(weeks.map(w=>getText(w.file))).then(runSearch);
+  if(!lastQ)setTimeout(()=>$('q')?.focus(),50);
+  runSearch();
+}
+function runSearch(){
+  const box=$('hits');if(!box)return;
+  const terms=lastQ.toLowerCase().split(/\s+/).filter(x=>x.length>1);
+  if(!terms.length){box.innerHTML=`<p class="empty">Searches ${Object.keys(texts).length} of ${weeks.length} weeks.</p>`;return}
+  const re=new RegExp('('+terms.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  let html='',n=0;
+  for(const w of weeks){
+    if(!texts[w.file])continue;let shown=false;
+    for(const c of parse(texts[w.file]))for(const s of c.secs){
+      if(/^sources$|also in the feeds/i.test(s.name))continue;
+      for(const unit of s.body.split(/\n\s*\n|\n\s*[-*]\s+/)){
+        const txt=plain(unit.replace(/^\s*[-*]\s+/,'')),low=txt.toLowerCase();
+        if(!txt||!terms.every(x=>low.includes(x))||++n>150)continue;
+        const i=low.indexOf(terms[0]),a=Math.max(0,i-90),snip=(a?'…':'')+txt.slice(a,a+260)+(txt.length>a+260?'…':'');
+        if(!shown){shown=true;html+=`<p class="wk">${esc(w.title)}</p>`}
+        html+=`<button class="hit" data-w="${esc(w.file)}" data-c="${esc(c.id)}" data-s="${esc(s.id)}"><small>${esc(c.name)} · ${esc(s.name)}</small><span>${esc(snip).replace(re,'<mark>$1</mark>')}</span></button>`;
+      }
+    }
+  }
+  box.innerHTML=html||'<p class="empty">No matches.</p>';
+}
+
+/* ---- Events ---- */
+$('week').addEventListener('change',e=>openWeek(weeks.find(w=>w.file===e.target.value)));
+$('find').addEventListener('click',()=>{location.hash='search'});
+$('home').addEventListener('click',()=>{history.replaceState(null,'','./');render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)location.hash=b.dataset.id;else{history.replaceState(null,'','./');render()}});
+$('view').addEventListener('click',async e=>{
+  const card=e.target.closest('.card');if(card){location.hash=card.dataset.id;return}
+  const hit=e.target.closest('.hit');
+  if(hit){pendingSec=hit.dataset.s;const w=weeks.find(x=>x.file===hit.dataset.w);if(w!==week)await openWeek(w,true);location.hash=hit.dataset.c;if(location.hash.slice(1)===hit.dataset.c)render();return}
+  const jump=e.target.closest('[data-sec]');if(jump){e.preventDefault();document.getElementById(jump.dataset.sec)?.scrollIntoView({behavior:'smooth'});return}
+  const act=e.target.dataset.act;
+  if(act==='allread'||act==='allunread'){countries.forEach(x=>setRead(week.file,x.id,act==='allread'));render()}
+  if(act==='unread'){setRead(week.file,location.hash.slice(1),false);history.replaceState(null,'','./');render()}
+  if(act==='copy'){try{await navigator.clipboard.writeText(location.href);e.target.textContent='Copied'}catch{e.target.textContent=location.href}}
+});
+addEventListener('hashchange',render);
+
+/* ---- Boot ---- */
+(async()=>{
+  try{
+    const r=await fetch('weeks.json',{cache:'no-cache'});weeks=await r.json();
+  }catch{status('Couldn’t load the list of weeks.',1);return}
+  weeks.sort((a,b)=>b.start.localeCompare(a.start));
+  $('week').innerHTML=weeks.map(w=>`<option value="${esc(w.file)}">${esc(w.title)}</option>`).join('');
+  // a new week since last visit opens first; otherwise resume where you were
+  const newest=weeks[0],saved=weeks.find(w=>w.file===store.get('week'));
+  const first=store.get('newest')!==newest?.file?newest:(saved||newest);
+  store.set('newest',newest?.file);
+  if(first)await openWeek(first,true);else $('view').innerHTML='<p class="empty">No readouts yet.</p>';
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body>
+</html>
